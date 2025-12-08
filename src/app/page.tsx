@@ -1,103 +1,76 @@
-import Image from "next/image";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { CustomFeed } from "@/components/homepage/custom-feed";
+import { GeneralFeed } from "@/components/homepage/general-feed";
+import { MaxWidthWrapper } from "@/components/max-width-wrapper";
+import { Skeleton } from "@/components/ui/skeleton";
+import { db } from "@/db/db";
+import { getServerSession } from "@/lib/get-session";
 
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <section className="relative py-24 sm:py-32">
+      <MaxWidthWrapper>
+        <h1 className="font-bold text-2xl md:text-3xl">Your feed</h1>
+        <Suspense fallback={<PostPreviewCardSkeleton />}>
+          <div className="grid place-items-center grid-cols-1 gap-y-4 md:gap-x-4 py-6">
+            <FeedContent />
+          </div>
+        </Suspense>
+      </MaxWidthWrapper>
+    </section>
+  );
+}
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+async function FeedContent() {
+  const session = await getServerSession();
+  const auth = session?.user;
+
+  if (!auth) redirect("/sign-in");
+
+  const user = await db.query.user.findFirst({
+    where: ({ id }, { eq }) => eq(id, auth.id),
+  });
+
+  if (!user) redirect("/sign-in");
+
+  return user ? <CustomFeed /> : <GeneralFeed />;
+}
+
+export function PostPreviewCardSkeleton() {
+  return (
+    <div className="w-full max-w-xl mx-auto py-6 font-sans border-b border-slate-900/10">
+      {/* Header with avatar and metadata */}
+      <div className="flex items-center gap-3 mb-3 px-1">
+        <Skeleton className="size-10 rounded-full" />
+        <div className="flex items-baseline gap-2 flex-1">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-3 w-16" />
+          <Skeleton className="h-3 w-20" />
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </div>
+      {/* Title section */}
+      <div className="mb-4 pt-4">
+        <Skeleton className="h-6 w-3/4" />
+      </div>
+      {/* Content card */}
+      <div className="rounded-xl border border-slate-200 p-6 sm:p-8 overflow-hidden">
+        <div className="space-y-3">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-5/6" />
+          <Skeleton className="h-4 w-4/5" />
+          <div className="py-12">
+            <Skeleton className="h-40 w-full" />
+          </div>
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-3/4" />
+        </div>
+      </div>
+      {/* Action buttons */}
+      <div className="flex items-center gap-6 mt-4 px-3 pt-4">
+        <Skeleton className="h-5 w-12" />
+        <Skeleton className="h-5 w-12" />
+      </div>
     </div>
   );
 }
