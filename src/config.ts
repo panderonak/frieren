@@ -1,0 +1,3 @@
+export const INFINITE_SCROLL_PAGINATION_RESULTS = 10;
+export const CACHE_AFTER_UPVOTES = 1;
+export const COMMENTS_LIMIT = 5;
