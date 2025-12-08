@@ -1,0 +1,37 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+
+  "ignoreDependencies": ["@types/*"],
+  "ignoreExportsUsedInFile": true,
+
+  "next": {
+    "config": ["next.config.{js,ts,cjs,mjs}"],
+    "entry": [
+      "{instrumentation,instrumentation-client,middleware,proxy}.{js,ts}",
+      "app/**/{error,layout,loading,not-found,page,template,default,forbidden,unauthorized}.{js,jsx,ts,tsx}",
+      "app/**/route.{js,ts}",
+      "src/app/**/{error,layout,loading,not-found,page,template,default}.{js,jsx,ts,tsx}",
+      "src/app/**/route.{js,ts}"
+    ]
+  },
+
+  "biome": {
+    "config": ["biome.json", "biome.jsonc"]
+  },
+
+  "drizzle": {
+    "config": ["drizzle.config.{ts,js,json}"]
+  },
+
+  "postcss": {
+    "config": ["postcss.config.{ts,js,cjs,mjs}"]
+  },
+
+  "tailwind": {
+    "config": ["tailwind.config.{js,ts}"]
+  },
+
+  "typescript": {
+    "config": ["tsconfig.json"]
+  }
+}
